@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Caja del evento</title>
-<meta name="claude:search" content="Caja registradora para el celular en un evento: ventas de cafetería con inventario diario y venta de entradas y parqueaderos. Botones grandes por producto, cobro en efectivo con vuelto o por QR, deshacer, apertura y cierre del día con cuadre de caja e inventario. Parecido a un POS móvil.">
+<title>Caja MHC · Medellín Handball Cup</title>
+<meta name="claude:search" content="Caja registradora para el celular en la Medellín Handball Cup (MHC): ventas de cafetería con inventario diario y venta de entradas y parqueaderos. Botones grandes por producto, cobro en efectivo con vuelto o por QR, deshacer, apertura y cierre del día con cuadre de caja e inventario. Parecido a un POS móvil.">
 <meta name="theme-color" content="#2b1d15">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Caja">
+<meta name="apple-mobile-web-app-title" content="Caja MHC">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -39,7 +39,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px 4px;border-bottom:1p
 header{background:var(--esp);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 0 12px;position:sticky;top:0;z-index:6;box-shadow:0 4px 18px #0002}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .brand{display:flex;align-items:center;gap:8px;font:700 18px Sora,sans-serif}
-.brand i{width:28px;height:28px;border-radius:9px;background:var(--acc);display:grid;place-items:center;font-style:normal;font-size:15px}
+.brand{font-size:16px;line-height:1.15}.brand i{height:30px;padding:0 7px;border-radius:9px;background:var(--acc);display:grid;place-items:center;font-style:normal;font-size:12.5px;letter-spacing:.3px;flex:none}
 .chips{display:flex;gap:6px;align-items:center}
 .pill{display:inline-flex;align-items:center;gap:6px;background:#ffffff1f;color:#fff;border-radius:99px;min-height:32px;padding:0 10px;font-size:12.5px;font-weight:600;white-space:nowrap}
 .pill .dot{width:8px;height:8px;border-radius:50%;background:#9a8b80}.pill.ok .dot{background:#3ddc97}.pill.wait .dot{background:var(--qr)}.pill.err .dot{background:var(--acc)}
@@ -111,7 +111,7 @@ nav button[aria-current=page]{color:var(--acc)}
 </style></head><body>
 
 <header><div class="wrap">
-<div class="top"><div class="brand"><i>☕</i><span id="ttl">Caja del evento</span></div>
+<div class="top"><div class="brand"><i>MHC</i><span id="ttl">Medellín Handball Cup</span></div>
 <div class="chips"><button class="pill" id="sync" data-act="syncInfo"><span class="dot"></span><span id="syncTxt">Solo en el celular</span></button><input type="date" id="fecha" aria-label="Día"></div></div>
 <div class="seg" id="mods"><button data-m="cafe">Cafetería</button><button data-m="ent">Entradas y parqueo</button></div>
 <div class="kpi"><div><span>Vendido hoy</span><b id="kTot">$0</b></div><div><span>Efectivo</span><b id="kEf">$0</b></div><div><span>QR</span><b id="kQr">$0</b></div></div>
@@ -209,7 +209,7 @@ function calcCierre(m=S.mod,d=F){const st=stats(m,d),D=st.D;let falt=0,sin=0,det
   if(!has){sin++;det.push(`${p.n}: debe quedar ${deb}, sin contar`)}else{const df=c-deb;if(df<0)falt+=-df*p.p;det.push(`${p.n}: debe quedar ${deb}, contado ${c}${df?` (${df<0?'faltan '+(-df):'sobran '+df})`:''}`)}}
  return{inv,falt,sin,esp:(D.base||0)+st.ef,det:det.join(' | ')}}
 
-function resumen(m=S.mod,d=F){const st=stats(m,d),D=st.D,c=calcCierre(m,d);let t=`${MODS[m]} · cierre del ${fTxt(d)}${S.dev.name?' · '+S.dev.name:''}\nVendido: ${money(st.tot)} (Efectivo ${money(st.ef)} · QR ${money(st.qr)}) · ${st.n} ventas\n`;
+function resumen(m=S.mod,d=F){const st=stats(m,d),D=st.D,c=calcCierre(m,d);let t=`MHC · ${MODS[m]} · cierre del ${fTxt(d)}${S.dev.name?' · '+S.dev.name:''}\nVendido: ${money(st.tot)} (Efectivo ${money(st.ef)} · QR ${money(st.qr)}) · ${st.n} ventas\n`;
  const ids=Object.keys(st.sold);if(ids.length){t+='\nVentas por producto:\n';for(const i of ids)t+=`- ${st.names[i]}: ${st.sold[i]} (${money(st.val[i])})\n`}
  if(c.inv.length){t+='\nInventario (debe quedar / contado):\n';for(const p of c.inv){const deb=(D.open[p.id]||0)-(st.sold[p.id]||0),x=D.count[p.id];t+=`- ${p.n}: ${deb} / ${x==null||x===''?'sin contar':x}${x!=null&&x!==''&&x-deb?` → ${x-deb<0?'faltan '+(deb-x):'sobran '+(x-deb)}`:''}\n`}}
  t+=`\nCaja: base ${money(D.base)} + efectivo ${money(st.ef)} = debería haber ${money(c.esp)}`;
@@ -268,7 +268,7 @@ function vHist(){const m=S.mod,ks=Object.keys(S.days).filter(k=>k.startsWith(m+'
  let T=0,E=0,Q=0;const U={},V={},N={};
  const rows=ks.map(k=>{const d=k.slice(m.length+1),st=stats(m,d);T+=st.tot;E+=st.ef;Q+=st.qr;for(const i in st.sold){U[i]=(U[i]||0)+st.sold[i];V[i]=(V[i]||0)+st.val[i];N[i]=st.names[i]}
   return `<button class="card" data-dia="${d}" style="display:block;width:100%;text-align:left;margin:8px 0;padding:14px 16px;font-weight:400"><div class="row" style="justify-content:space-between"><b>${fTxt(d)}</b><span class="mut">${st.D.closed?'Cerrado':'Abierto'}</span></div><div class="row" style="justify-content:space-between"><span class="big" style="font-size:20px">${money(st.tot)}</span><span class="mut">Ef. ${money(st.ef)} · QR ${money(st.qr)} · ${st.n} ventas</span></div></button>`}).join('');
- return `<div class="card"><h2>Total del evento · ${MODS[m]}</h2><div class="res"><div><span class="mut">Vendido</span><b>${money(T)}</b></div><div><span class="mut">Efectivo</span><b>${money(E)}</b></div><div><span class="mut">QR</span><b>${money(Q)}</b></div></div>
+ return `<div class="card"><h2>Total MHC · ${MODS[m]}</h2><div class="res"><div><span class="mut">Vendido</span><b>${money(T)}</b></div><div><span class="mut">Efectivo</span><b>${money(E)}</b></div><div><span class="mut">QR</span><b>${money(Q)}</b></div></div>
  ${Object.keys(U).length?`<table style="margin-top:10px"><thead><tr><th>Producto</th><th>Unid.</th><th>Total</th></tr></thead><tbody>${Object.keys(U).map(i=>`<tr><td>${esc(N[i])}</td><td>${U[i]}</td><td>${money(V[i])}</td></tr>`).join('')}</tbody></table>`:''}</div>
  <p class="mut">Toca un día para ver su cierre.</p>${rows}`}
 
@@ -293,7 +293,7 @@ function vAjustes(){const m=S.mod,cj=S.dev.caja;
 
 /* ---------- render ---------- */
 function render(){const one=S.dev.caja!=='ambas';if(one)S.mod=S.dev.caja;
- $('#mods').classList.toggle('hide',one);$('#ttl').textContent=one?MODS[S.mod]:'Caja del evento';
+ $('#mods').classList.toggle('hide',one);$('#ttl').textContent=one?MODS[S.mod]:'Medellín Handball Cup';
  document.querySelectorAll('#mods button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mod));
  document.querySelectorAll('#nav button').forEach(b=>b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  $('#fecha').value=F;const st=stats();$('#kTot').textContent=money(st.tot);$('#kEf').textContent=money(st.ef);$('#kQr').textContent=money(st.qr);
@@ -339,8 +339,8 @@ const acts={
  addProd(){const m=S.mod;S.cat[m].push({id:uid(),n:'Nuevo producto',p:0,g:m==='cafe'?'':'Entradas',st:m==='cafe',a:true});saveCat();render();const ins=document.querySelectorAll('[data-pf$="|n"]');const last=ins[ins.length-1];if(last){last.focus();last.select()}},
  csv(){const L=['Fecha;Caja;Hora;Venta;Producto;Cantidad;Precio;Subtotal;Pago;Estado;Celular'];
   for(const k of Object.keys(S.days).sort()){const i=k.indexOf('_'),m=k.slice(0,i),d=k.slice(i+1);for(const o of S.days[k].sales||[])for(const l of o.items)L.push([d,MODS[m]||m,hora(o.t),o.id,'"'+String(l.n).replace(/"/g,'""')+'"',l.q,l.p,l.q*l.p,o.pay==='qr'?'QR':'Efectivo',o.x?'Anulada':'OK',S.dev.name||''].join(';'))}
-  bajar('ventas-evento-'+today()+'.csv','﻿'+L.join('\n'),'Ventas (CSV)')},
- backup(){bajar('respaldo-caja-'+today()+'.json',JSON.stringify(S),'Respaldo')},
+  bajar('ventas-mhc-'+today()+'.csv','﻿'+L.join('\n'),'Ventas (CSV)')},
+ backup(){bajar('respaldo-caja-mhc-'+today()+'.json',JSON.stringify(S),'Respaldo')},
  copyBk(){copiar(JSON.stringify(S),'Respaldo')},
  restTxt(){restaurar($('#restTxt').value)},
  enviar(){lastErr='';flush().then(()=>{if(view==='ajustes')render();toast(lastErr?'No se pudo enviar: '+lastErr:S.q.length?'Enviando…':'Todo enviado')})},

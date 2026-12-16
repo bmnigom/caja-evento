@@ -1,5 +1,5 @@
 /**
- * Respaldo de la Caja del evento en Google Sheets.
+ * Respaldo de la Caja MHC (Medellín Handball Cup) en Google Sheets.
  * 1) Pega este código en Extensiones → Apps Script de tu hoja.
  * 2) Ejecuta la función "configurar" una vez (crea las pestañas).
  * 3) Implementar → Nueva implementación → Aplicación web

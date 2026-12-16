@@ -1,4 +1,4 @@
-# Caja del evento
+# Caja MHC · Medellín Handball Cup
 
 App para el celular: ventas de **Cafetería** y de **Entradas y parqueo** (dos cajas separadas), con inventario diario, cobro en efectivo (con vuelto) o QR, deshacer, cierre del día con cuadre y envío automático a Google Sheets.
 
@@ -12,7 +12,7 @@ App para el celular: ventas de **Cafetería** y de **Entradas y parqueo** (dos c
 
 ## Paso 1: la hoja de Google (unos 10 minutos)
 
-1. Crea una hoja nueva en Google Sheets, por ejemplo "Caja del evento".
+1. Crea una hoja nueva en Google Sheets, por ejemplo "Caja MHC".
 2. Ve a **Extensiones → Apps Script**. Borra lo que aparece, pega el contenido de `apps-script/Codigo.gs` y guarda (ícono de disquete).
 3. Arriba, elige la función **configurar** y presiona **Ejecutar**. Acepta los permisos (Google dice que la app "no está verificada": es tu propio script; ve a *Configuración avanzada → Ir a…*). Esto crea las pestañas.
 4. Presiona **Implementar → Nueva implementación**. En el engranaje elige **Aplicación web**.
@@ -52,4 +52,4 @@ Si un producto no tiene precio (entradas y parqueadero), al tocarlo la app lo pi
 - **"N por enviar" no baja a cero:** revisa la señal y que la URL termina en `/exec`. Las ventas no se pierden: quedan en el celular y se envían solas.
 - **Faltan datos en la hoja:** *Ajustes → Reenviar todo el historial*. La hoja ignora las ventas repetidas.
 - **Cambiaste el script:** *Implementar → Administrar implementaciones → editar → Versión: nueva*. Así se conserva la misma URL.
-- **Cambiaste `index.html`:** súbelo otra vez y cambia `caja-v4` en `sw.js` por `caja-v5`. Los celulares reciben la versión nueva la próxima vez que abran la app con internet.
+- **Cambiaste `index.html`:** súbelo otra vez y cambia `caja-v5` en `sw.js` por `caja-v6`. Los celulares reciben la versión nueva la próxima vez que abran la app con internet.
