@@ -57,7 +57,8 @@ header input[type=date]{width:auto;background:#ffffff1f;border:0;color:#fff;min-
 @media (min-width:400px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .prod{background:hsl(var(--h) 90% 97%);border:1.5px solid hsl(var(--h) 60% 88%);border-radius:var(--r);min-height:96px;padding:12px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:6px;position:relative;font-weight:500;box-shadow:var(--sh)}
-.prod b{font-size:14.5px;line-height:1.2;padding-right:22px;font-weight:600}
+.prod b{display:block;font-size:14.5px;line-height:1.2;padding-right:14px;font-weight:600}
+.prod .g{display:block;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:hsl(var(--h) 55% 38%);margin-bottom:3px}
 .prod .p{font:700 18px Sora,sans-serif;color:hsl(var(--h) 55% 28%)}
 .prod .q{display:inline-block;font-size:11.5px;font-weight:600;color:var(--mut);margin-top:2px}
 .prod.low .q{color:var(--bad)}.prod.out{opacity:.5;filter:grayscale(.6)}
@@ -221,11 +222,11 @@ function vVender(){const m=S.mod,st=stats(),D=st.D,items=S.cat[m].filter(p=>p.a!
  if(D.closed)h+=`<div class="card note row" style="justify-content:space-between"><span>Este día ya está cerrado.</span><button class="sm" data-act="reabrir">Reabrir</button></div>`;
  else if(items.some(p=>p.st)&&!Object.keys(D.open).length&&!st.n)h+=`<div class="card note row" style="justify-content:space-between"><span style="flex:1 1 180px">Antes de empezar, anota cuánto llegó y la base de caja.</span><button class="sm dark" data-go="abrir">Ir a apertura</button></div>`;
  const groups=[...new Set(items.map(p=>p.g||'Otros'))];
- for(const g of groups){const H=hueOf(g);h+=`<div class="grp" style="--h:${H}">${esc(g)}</div><div class="grid">`+items.filter(p=>(p.g||'Otros')===g).map(p=>{
+ h+='<div class="grid" style="margin-top:12px">';for(const g of groups){const H=hueOf(g);h+=items.filter(p=>(p.g||'Otros')===g).map(p=>{
   const inC=(cart.find(l=>l.i===p.id)||{}).q||0;const has=p.st&&D.open[p.id]!==undefined;const rest=has?(D.open[p.id]||0)-(st.sold[p.id]||0)-inC:null;
   const cls=(has?(rest<=0?' out low':rest<=3?' low':''):'')+(inC?' sel':'')+(p.p?'':' np');
   const q=has?(rest<=0?'Agotado':'Quedan '+rest):(st.sold[p.id]?'Vendidos '+st.sold[p.id]:'');
-  return `<button class="prod${cls}" style="--h:${H}" data-add="${p.id}" ${D.closed?'disabled':''}>${inC?`<span class="n">${inC}</span>`:''}<b>${esc(p.n)}</b><span><span class="p">${p.p?money(p.p):'Poner precio'}</span>${q?`<br><span class="q">${q}</span>`:''}</span></button>`}).join('')+'</div>'}
+  return `<button class="prod${cls}" style="--h:${H}" data-add="${p.id}" ${D.closed?'disabled':''}>${inC?`<span class="n">${inC}</span>`:''}<span><span class="g">${esc(g)}</span><b>${esc(p.n)}</b></span><span><span class="p">${p.p?money(p.p):'Poner precio'}</span>${q?`<br><span class="q">${q}</span>`:''}</span></button>`}).join('')}h+='</div>';
  if(!items.length)h+=`<div class="card">No hay productos visibles. Agrégalos en Ajustes.</div>`;
  const list=D.sales.slice().reverse();
  h+=`<details class="card" style="margin-top:20px"><summary>Ventas de hoy (${st.n})</summary><div style="margin-top:8px">`+(list.length?list.map(o=>`<div class="sale ${o.x?'anul':''}"><div><span class="mut">${hora(o.t)}</span> <span class="tag ${o.pay}">${o.pay==='qr'?'QR':'Efectivo'}</span><div style="margin-top:4px;font-size:14.5px">${esc(o.items.map(l=>l.q+' × '+l.n).join(', '))}</div></div><div style="text-align:right;white-space:nowrap"><b>${money(o.tot)}</b><br>${o.x?'<span class="mut">Anulada</span>':(D.closed?'':`<button class="sm" data-anular="${o.id}">Anular</button>`)}</div></div>`).join(''):'<p class="mut">Aún no hay ventas.</p>')+'</div></details>';
