@@ -52,4 +52,4 @@ Si un producto no tiene precio (entradas y parqueadero), al tocarlo la app lo pi
 - **"N por enviar" no baja a cero:** revisa la señal y que la URL termina en `/exec`. Las ventas no se pierden: quedan en el celular y se envían solas.
 - **Faltan datos en la hoja:** *Ajustes → Reenviar todo el historial*. La hoja ignora las ventas repetidas.
 - **Cambiaste el script:** *Implementar → Administrar implementaciones → editar → Versión: nueva*. Así se conserva la misma URL.
-- **Cambiaste `index.html`:** súbelo otra vez y cambia `caja-v3` en `sw.js` por `caja-v4`. Los celulares reciben la versión nueva la próxima vez que abran la app con internet.
+- **Cambiaste `index.html`:** súbelo otra vez y cambia `caja-v4` en `sw.js` por `caja-v5`. Los celulares reciben la versión nueva la próxima vez que abran la app con internet.
