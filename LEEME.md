@@ -38,7 +38,7 @@ Luego, en **Ajustes → Este celular**: el de Coti con su nombre y **Solo cafete
 2. Si pagan en efectivo con billete, toca el billete en **Recibe** y la app muestra el vuelto. Si pagan exacto, no toques nada.
 3. Toca **Efectivo** o **QR Bancolombia**. Listo. Si te equivocas, toca **Deshacer** en el aviso de abajo (queda como anulada y vuelve al carrito).
 
-Si un producto no tiene precio (entradas y parqueadero), al tocarlo la app lo pide una vez y lo guarda.
+Las entradas y el parqueadero ya traen los precios del aviso del evento (ticket $5.000 por día o $15.000 los 4 días; carro $10.000 o $30.000; moto $5.000 o $15.000). Si agregas un producto sin precio, al tocarlo la app lo pide una vez y lo guarda. En Entradas y parqueo, arriba sale el color de la manilla del día (miércoles amarilla, jueves verde, viernes roja, sábado azul).
 
 ## Qué verás en la hoja
 
