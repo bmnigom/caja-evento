@@ -39,11 +39,11 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px 4px;border-bottom:1p
 header{background:var(--esp);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 0 12px;position:sticky;top:0;z-index:6;box-shadow:0 4px 18px #0002}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .brand{display:flex;align-items:center;gap:8px;font:700 18px Sora,sans-serif}
-.brand{font-size:16px;line-height:1.15}.brand i{height:30px;padding:0 7px;border-radius:9px;background:var(--acc);display:grid;place-items:center;font-style:normal;font-size:12.5px;letter-spacing:.3px;flex:none}
-.chips{display:flex;gap:6px;align-items:center}
+.brand{font-size:15px;line-height:1.15;flex:1 1 auto;min-width:0}.brand span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.brand i{height:30px;padding:0 7px;border-radius:9px;background:var(--acc);display:grid;place-items:center;font-style:normal;font-size:12.5px;letter-spacing:.3px;flex:none}
+.chips{display:flex;gap:6px;align-items:center;flex:none}
 .pill{display:inline-flex;align-items:center;gap:6px;background:#ffffff1f;color:#fff;border-radius:99px;min-height:32px;padding:0 10px;font-size:12.5px;font-weight:600;white-space:nowrap}
 .pill .dot{width:8px;height:8px;border-radius:50%;background:#9a8b80}.pill.ok .dot{background:#3ddc97}.pill.wait .dot{background:var(--qr)}.pill.err .dot{background:var(--acc)}
-header input[type=date]{width:auto;background:#ffffff1f;border:0;color:#fff;min-height:32px;border-radius:99px;padding:0 10px;font-size:13px;color-scheme:dark}
+header input[type=date]{width:auto;max-width:124px;background:#ffffff1f;border:0;color:#fff;min-height:32px;border-radius:99px;padding:0 8px;font-size:12.5px;color-scheme:dark}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:#ffffff1a;border-radius:14px;padding:4px;gap:4px;margin-top:10px}
 .seg button{background:none;color:#fff;min-height:38px;font-size:14.5px}.seg button[aria-pressed=true]{background:#fff;color:var(--esp)}
 .kpi{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:6px;margin-top:10px}
@@ -112,7 +112,7 @@ nav button[aria-current=page]{color:var(--acc)}
 
 <header><div class="wrap">
 <div class="top"><div class="brand"><i>MHC</i><span id="ttl">Medellín Handball Cup</span></div>
-<div class="chips"><button class="pill" id="sync" data-act="syncInfo"><span class="dot"></span><span id="syncTxt">Solo en el celular</span></button><input type="date" id="fecha" aria-label="Día"></div></div>
+<div class="chips"><button class="pill" id="sync" data-act="syncInfo"><span class="dot"></span><span id="syncTxt">Sin hoja</span></button><input type="date" id="fecha" aria-label="Día"></div></div>
 <div class="seg" id="mods"><button data-m="cafe">Cafetería</button><button data-m="ent">Entradas y parqueo</button></div>
 <div class="kpi"><div><span>Vendido hoy</span><b id="kTot">$0</b></div><div><span>Efectivo</span><b id="kEf">$0</b></div><div><span>QR</span><b id="kQr">$0</b></div></div>
 </div></header>
@@ -186,7 +186,7 @@ async function flush(){const url=sheetUrl();if(sending||!url||!S.q.length||navig
  catch(e){lastErr=String(e.message||e)}
  sending=false;paintSync();if(!lastErr&&S.q.length)setTimeout(flush,300)}
 function paintSync(){const b=$('#sync'),t=$('#syncTxt');if(!b)return;b.className='pill';
- if(!sheetUrl()){t.textContent=mem?'¡No guarda!':'Solo en el celular';b.classList.add(mem?'err':'x')}
+ if(!sheetUrl()){t.textContent=mem?'¡No guarda!':'Sin hoja';b.classList.add(mem?'err':'x')}
  else if(sending){t.textContent='Enviando…';b.classList.add('wait')}
  else if(S.q.length){t.textContent=S.q.length+' por enviar';b.classList.add(lastErr?'err':'wait')}
  else{t.textContent='Hoja al día';b.classList.add('ok')}}
