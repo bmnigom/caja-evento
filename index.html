@@ -107,6 +107,14 @@ nav button[aria-current=page]{color:var(--acc)}
 .step{display:flex;align-items:center;gap:10px}.step i{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--esp);color:#fff;display:grid;place-items:center;font:700 14px Sora,sans-serif;flex:none}
 .pe{padding:12px 0;border-bottom:1px solid var(--line);display:grid;gap:8px}.pe .row label{flex:1 1 120px}.ck{display:flex!important;gap:8px;align-items:center;color:var(--ink)!important;font-size:14px!important}
 .opt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}.opt button{min-height:44px;font-size:14px}.opt button[aria-pressed=true]{background:var(--esp);color:#fff}
+.hero .big{font-size:36px;margin:2px 0}
+.pbar{display:flex;height:12px;border-radius:99px;overflow:hidden;margin:14px 0 10px;background:var(--line)}.pbar i{background:var(--esp);transition:width .3s}.pbar i.q{background:var(--qr)}
+.pays{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pays div{background:var(--bg);border-radius:14px;padding:10px 12px;font-size:13px;color:var(--mut);font-weight:600}.pays b{display:block;font:700 20px Sora,sans-serif;color:var(--ink);margin-top:2px}.pays small{font-size:12px;font-weight:500}
+.pays .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--esp);margin-right:6px;vertical-align:0}.pays .dot.q{background:var(--qr);box-shadow:inset 0 0 0 1px #00000022}
+.cj{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.cj>b{font:700 18px Sora,sans-serif;white-space:nowrap}.cj.tot{border:0;padding-bottom:0}.cj.tot b:last-child{font-size:22px;color:var(--acc)}
+.pg{margin-top:12px}.pg .g{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:hsl(var(--h) 55% 38%);margin-bottom:2px}
+.pr{padding:8px 0;border-bottom:1px solid var(--line)}.pg .pr:last-child{border:0}.pr .bar{height:6px;border-radius:99px;background:hsl(var(--h) 60% 94%);margin:6px 0 4px}.pr .bar i{display:block;height:100%;border-radius:99px;background:hsl(var(--h) 60% 55%)}.sm2{font-size:12.5px}
+.share{display:grid;grid-template-columns:1fr 1fr;gap:8px}.share .prim{grid-column:1/-1;min-height:52px}.share .wa,.share button{width:100%}
 .wa{display:inline-grid;place-items:center;min-height:44px;padding:0 14px;border-radius:14px;background:#1f9d55;color:#fff;font-weight:600;text-decoration:none}
 </style></head><body>
 
@@ -168,8 +176,12 @@ const findP=(id,m=S.mod)=>S.cat[m].find(p=>p.id===id);
 const hueOf=g=>{let h=0;for(const c of String(g||'Otros'))h=(h*31+c.charCodeAt(0))%360;return h};
 
 function stats(m=S.mod,d=F){const D=day(m,d),sold={},val={},names={};let ef=0,qr=0,n=0;
-for(const o of D.sales){if(o.x)continue;n++;if(o.pay==='qr')qr+=o.tot;else ef+=o.tot;for(const l of o.items){sold[l.i]=(sold[l.i]||0)+l.q;val[l.i]=(val[l.i]||0)+l.q*l.p;names[l.i]=l.n}}
-return{D,sold,val,names,ef,qr,tot:ef+qr,n}}
+const pe={},pq={};let ne=0,nq=0;
+for(const o of D.sales){if(o.x)continue;n++;const q=o.pay==='qr';if(q){qr+=o.tot;nq++}else{ef+=o.tot;ne++}for(const l of o.items){const v=l.q*l.p;sold[l.i]=(sold[l.i]||0)+l.q;val[l.i]=(val[l.i]||0)+v;names[l.i]=l.n;if(q)pq[l.i]=(pq[l.i]||0)+v;else pe[l.i]=(pe[l.i]||0)+v}}
+return{D,sold,val,names,pe,pq,ef,qr,ne,nq,tot:ef+qr,n}}
+const pl=n=>n+' '+(n===1?'venta':'ventas');
+function grpOf(m,i){const p=(S.cat[m]||[]).find(x=>x.id===i);return(p&&p.g)||(m==='ent'?'Entradas y parqueo':'Otros')}
+function cajasDia(d=F){return Object.keys(MODS).filter(m=>m===S.mod||(S.dev.caja==='ambas'&&stats(m,d).n))}
 
 /* ---------- Google Sheets: cola de envío ---------- */
 const sheetUrl=()=>(S.url||SHEETS_URL||'').trim();
@@ -209,13 +221,21 @@ function calcCierre(m=S.mod,d=F){const st=stats(m,d),D=st.D;let falt=0,sin=0,det
   if(!has){sin++;det.push(`${p.n}: debe quedar ${deb}, sin contar`)}else{const df=c-deb;if(df<0)falt+=-df*p.p;det.push(`${p.n}: debe quedar ${deb}, contado ${c}${df?` (${df<0?'faltan '+(-df):'sobran '+df})`:''}`)}}
  return{inv,falt,sin,esp:(D.base||0)+st.ef,det:det.join(' | ')}}
 
-function resumen(m=S.mod,d=F){const st=stats(m,d),D=st.D,c=calcCierre(m,d);let t=`MHC · ${MODS[m]} · cierre del ${fTxt(d)}${S.dev.name?' · '+S.dev.name:''}\nVendido: ${money(st.tot)} (Efectivo ${money(st.ef)} · QR ${money(st.qr)}) · ${st.n} ventas\n`;
- const ids=Object.keys(st.sold);if(ids.length){t+='\nVentas por producto:\n';for(const i of ids)t+=`- ${st.names[i]}: ${st.sold[i]} (${money(st.val[i])})\n`}
+function resumen(m=S.mod,d=F){const st=stats(m,d),D=st.D,c=calcCierre(m,d);let t=`*${MODS[m]}*\nVendido: ${money(st.tot)} · ${pl(st.n)}\nEfectivo: ${money(st.ef)} (${st.ne}) · QR: ${money(st.qr)} (${st.nq})\n`;
+ const ids=Object.keys(st.sold);if(ids.length){t+='\nPor producto:\n';for(const i of ids)t+=`- ${st.names[i]}: ${st.sold[i]} → ${money(st.val[i])}${st.pe[i]&&st.pq[i]?` (Ef ${money(st.pe[i])} · QR ${money(st.pq[i])})`:st.pq[i]?' (QR)':''}\n`}
  if(c.inv.length){t+='\nInventario (debe quedar / contado):\n';for(const p of c.inv){const deb=(D.open[p.id]||0)-(st.sold[p.id]||0),x=D.count[p.id];t+=`- ${p.n}: ${deb} / ${x==null||x===''?'sin contar':x}${x!=null&&x!==''&&x-deb?` → ${x-deb<0?'faltan '+(deb-x):'sobran '+(x-deb)}`:''}\n`}}
  t+=`\nCaja: base ${money(D.base)} + efectivo ${money(st.ef)} = debería haber ${money(c.esp)}`;
  if(D.cash!=null)t+=`; contado ${money(D.cash)} (${D.cash-c.esp===0?'cuadra':D.cash-c.esp<0?'faltan '+money(c.esp-D.cash):'sobran '+money(D.cash-c.esp)})`;
  t+=`\nQR recibido según la app: ${money(st.qr)}`;
  return t}
+function resumenDia(d=F){const ms=cajasDia(d);let t=`MHC · Medellín Handball Cup\nCierre del ${fTxt(d)}${S.dev.name?' · '+S.dev.name:''}\n\n`+ms.map(m=>resumen(m,d)).join('\n\n');
+ if(ms.length>1){let T=0,E=0,Q=0;for(const m of ms){const st=stats(m,d);T+=st.tot;E+=st.ef;Q+=st.qr}t+=`\n\n*Total del día:* ${money(T)} (Efectivo ${money(E)} · QR ${money(Q)})`}
+ return t}
+function csvCierre(d=F){const L=['Fecha;Caja;Grupo;Producto;Unidades;Efectivo;QR;Total'],q=x=>'"'+String(x).replace(/"/g,'""')+'"';
+ for(const m of cajasDia(d)){const st=stats(m,d),c=calcCierre(m,d),D=st.D;for(const i of Object.keys(st.sold))L.push([d,MODS[m],q(grpOf(m,i)),q(st.names[i]),st.sold[i],st.pe[i]||0,st.pq[i]||0,st.val[i]].join(';'));
+  L.push([d,MODS[m],'','TOTAL '+MODS[m],'',st.ef,st.qr,st.tot].join(';'));
+  L.push([d,MODS[m],'','Base de caja','',D.base||0,'',''].join(';'),[d,MODS[m],'','Efectivo esperado','',c.esp,'',''].join(';'),[d,MODS[m],'','Efectivo contado','',D.cash??'','',''].join(';'))}
+ return '\ufeff'+L.join('\n')}
 
 /* ---------- views ---------- */
 function vVender(){const m=S.mod,st=stats(),D=st.D,items=S.cat[m].filter(p=>p.a!==false);let h='';
@@ -248,19 +268,26 @@ function vCerrar(){const m=S.mod,st=stats(),D=st.D,dis=D.closed?'disabled':'',c=
   rows+=`<div class="ci"><div><b>${esc(p.n)}</b><div class="mut">Llegó ${ini} · Vendió ${v} · Debe quedar <b>${deb}</b></div></div><input data-count="${p.id}" inputmode="numeric" placeholder="Contado" value="${has?x:''}" aria-label="Contado ${esc(p.n)}" ${dis}>${txt?`<div class="dif ${cls}">${txt}</div>`:''}</div>`}
  const dc=D.cash==null?null:D.cash-c.esp,ids=Object.keys(st.sold);
  const vd=dc==null?`<div class="verdict mid">Cuenta el efectivo para ver si cuadra</div>`:dc===0&&!c.falt?`<div class="verdict ok">✓ Todo cuadra</div>`:`<div class="verdict ${dc<0||c.falt?'bad':'ok'}">${dc===0?'La caja cuadra':dc<0?'Faltan '+money(-dc)+' en caja':'Sobran '+money(dc)+' en caja'}${c.falt?` · faltante de inventario ${money(c.falt)}`:''}</div>`;
- let h=`<div class="card"><h2>Cierre · ${fTxt(F)}</h2><div class="res">
- <div><span class="mut">Vendido</span><b>${money(st.tot)}</b></div><div><span class="mut">Efectivo</span><b>${money(st.ef)}</b></div><div><span class="mut">QR</span><b>${money(st.qr)}</b></div></div>${vd}
- ${c.sin&&c.inv.length?`<p class="mut" style="margin-bottom:0">Faltan ${c.sin} productos por contar.</p>`:''}</div>`;
+ const pE=st.tot?Math.round(st.ef/st.tot*100):0;
+ let h=`<div class="card hero"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="margin:0">Cierre · ${esc(MODS[m])}</h2><span class="mut">${fTxt(F)}${D.closed?' · Cerrado':''}</span></div>
+ <div class="mut" style="margin-top:10px">Vendido hoy</div><div class="big">${money(st.tot)}</div><div class="mut">${pl(st.n)}</div>
+ <div class="pbar" aria-hidden="true"><i style="width:${st.tot?pE:50}%"></i><i class="q" style="width:${st.tot?100-pE:50}%"></i></div>
+ <div class="pays"><div><span class="dot"></span>Efectivo<b>${money(st.ef)}</b><small>${pl(st.ne)}${st.tot?' · '+pE+'%':''}</small></div><div><span class="dot q"></span>QR Bancolombia<b>${money(st.qr)}</b><small>${pl(st.nq)}${st.tot?' · '+(100-pE)+'%':''}</small></div></div>
+ ${vd}${c.sin&&c.inv.length?`<p class="mut" style="margin-bottom:0">Faltan ${c.sin} productos por contar.</p>`:''}</div>`;
+ const ms=cajasDia();if(ms.length>1){let T=0;const cs=ms.map(x=>{const s2=stats(x);T+=s2.tot;return[x,s2]});
+  h+=`<div class="card"><h3>Las dos cajas</h3>${cs.map(([x,s2])=>`<div class="cj"><div><b>${esc(MODS[x])}</b><div class="mut">Efectivo ${money(s2.ef)} · QR ${money(s2.qr)} · ${pl(s2.n)}</div></div><b>${money(s2.tot)}</b></div>`).join('')}<div class="cj tot"><b>Total del día</b><b>${money(T)}</b></div></div>`}
  let n=1;
  if(c.inv.length)h+=`<div class="card"><div class="step"><i>${n++}</i><h3 style="margin:0">Cuenta lo que sobró</h3></div>${rows}</div>`;
  h+=`<div class="card"><div class="step"><i>${n++}</i><h3 style="margin:0">Cuenta el efectivo</h3></div><table><tbody>
  <tr><td>Base de caja</td><td>${money(D.base)}</td></tr><tr><td>+ Ventas en efectivo</td><td>${money(st.ef)}</td></tr><tr><td><b>Debería haber</b></td><td><b>${money(c.esp)}</b></td></tr></tbody></table>
  <label style="margin-top:10px">Efectivo contado<input data-cash inputmode="numeric" value="${D.cash??''}" placeholder="$0" ${dis} style="font:700 20px Sora,sans-serif"></label></div>
- <div class="card"><div class="step"><i>${n++}</i><h3 style="margin:0">Revisa el QR</h3></div><p style="margin-bottom:0">La app registró <b>${money(st.qr)}</b> por QR. Compáralo con los pagos recibidos en la app de Bancolombia.</p></div>`;
- h+=`<div class="card"><h3>Ventas por producto</h3>${ids.length?`<table><thead><tr><th>Producto</th><th>Unid.</th><th>Total</th></tr></thead><tbody>${ids.map(i=>`<tr><td>${esc(st.names[i])}</td><td>${st.sold[i]}</td><td>${money(st.val[i])}</td></tr>`).join('')}</tbody></table>`:'<p class="mut">Sin ventas.</p>'}</div>`;
- h+=`<div class="card row">${D.closed?`<button data-act="reabrir">Reabrir el día</button>`:`<button class="prim" data-act="cerrarDia" style="flex:1 1 100%;min-height:54px">Cerrar el día</button>`}
- <a class="wa" href="https://wa.me/?text=${encodeURIComponent(resumen())}" target="_blank" rel="noopener">Enviar resumen por WhatsApp</a>
- <button data-act="copyRes">Copiar resumen</button></div>`;
+ <div class="card"><div class="step"><i>${n++}</i><h3 style="margin:0">Revisa el QR</h3></div><p style="margin-bottom:0">La app registró <b>${money(st.qr)}</b> en ${st.nq} pagos por QR. Compáralo con los pagos recibidos en la app de Bancolombia.</p></div>`;
+ if(ids.length){const mx=Math.max(...ids.map(i=>st.val[i])),gs={};for(const i of ids.sort((a,b)=>st.val[b]-st.val[a]))(gs[grpOf(m,i)]=gs[grpOf(m,i)]||[]).push(i);
+  h+=`<div class="card"><h3>Ventas por producto</h3>${Object.entries(gs).map(([g,l])=>`<div class="pg" style="--h:${hueOf(g)}"><div class="g">${esc(g)}</div>${l.map(i=>`<div class="pr"><div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:8px"><span><b>${esc(st.names[i])}</b> <span class="mut">× ${st.sold[i]}</span></span><b>${money(st.val[i])}</b></div><div class="bar"><i style="width:${Math.max(4,Math.round(st.val[i]/mx*100))}%"></i></div><div class="mut sm2">${st.pe[i]?'Efectivo '+money(st.pe[i]):''}${st.pe[i]&&st.pq[i]?' · ':''}${st.pq[i]?'QR '+money(st.pq[i]):''}</div></div>`).join('')}</div>`).join('')}</div>`}
+ else h+=`<div class="card"><h3>Ventas por producto</h3><p class="mut">Sin ventas este día.</p></div>`;
+ h+=`<div class="card"><h3>Compartir el cierre</h3><p class="mut" style="margin-top:0">Manda el resumen ${ms.length>1?'de las dos cajas':''} por WhatsApp o guárdalo como archivo.</p>
+ <div class="share"><button class="prim" data-act="compartir">Compartir resumen</button><a class="wa" href="https://wa.me/?text=${encodeURIComponent(resumenDia())}" target="_blank" rel="noopener">WhatsApp</a><button data-act="copyRes">Copiar texto</button><button data-act="csvCierre">Descargar CSV</button></div></div>`;
+ h+=`<div class="card row">${D.closed?`<button data-act="reabrir" style="flex:1 1 100%">Reabrir el día</button>`:`<button class="dark" data-act="cerrarDia" style="flex:1 1 100%;min-height:54px">Cerrar el día</button>`}</div>`;
  return h}
 
 function vHist(){const m=S.mod,ks=Object.keys(S.days).filter(k=>k.startsWith(m+'_')&&(S.days[k].u||0)>0).sort().reverse();
@@ -328,7 +355,11 @@ const acts={
  async cerrarDia(){const D=day(),c=calcCierre();
   let msg='¿Cerrar el día? Ya no se podrá vender en esta fecha (puedes reabrirlo).';if(c.sin)msg+=`\n\nFaltan ${c.sin} productos por contar.`;if(D.cash==null)msg+='\nNo has anotado el efectivo contado.';
   if(await ask(msg,'Cerrar día')){D.closed=true;touch();enq(evCierre(S.mod,F));render();toast('Día cerrado. Envía el resumen.')}},
- copyRes(){copiar(resumen(),'Resumen')},
+ copyRes(){copiar(resumenDia(),'Resumen')},
+ csvCierre(){bajar('cierre-mhc-'+F+'.csv',csvCierre(),'Cierre (CSV)')},
+ async compartir(){const t=resumenDia();try{if(navigator.share){const f=typeof File!=='undefined'?new File([csvCierre()],'cierre-mhc-'+F+'.csv',{type:'text/csv'}):null;
+  if(f&&navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({title:'Cierre MHC '+fTxt(F),text:t,files:[f]});else await navigator.share({title:'Cierre MHC '+fTxt(F),text:t});return}}catch(e){if(e&&e.name==='AbortError')return}
+  copiar(t,'Resumen')},
  async traer(){const m=S.mod,D=day(),prev=Object.keys(S.days).filter(k=>k.startsWith(m+'_')&&k<key()&&(S.days[k].u||0)>0).sort().pop();
   if(!prev){toast('No hay un día anterior registrado');return}const pd=prev.slice(m.length+1),st=stats(m,pd),P=st.D;
   if(Object.keys(D.open).length&&!await ask('Esto reemplaza las cantidades de hoy con lo que sobró el '+fTxt(pd)+'. Luego suma lo que llegue nuevo.','Reemplazar'))return;
