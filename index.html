@@ -115,6 +115,7 @@ nav button[aria-current=page]{color:var(--acc)}
 .pg{margin-top:12px}.pg .g{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:hsl(var(--h) 55% 38%);margin-bottom:2px}
 .pr{padding:8px 0;border-bottom:1px solid var(--line)}.pg .pr:last-child{border:0}.pr .bar{height:6px;border-radius:99px;background:hsl(var(--h) 60% 94%);margin:6px 0 4px}.pr .bar i{display:block;height:100%;border-radius:99px;background:hsl(var(--h) 60% 55%)}.sm2{font-size:12.5px}
 .share{display:grid;grid-template-columns:1fr 1fr;gap:8px}.share .prim{grid-column:1/-1;min-height:52px}.share .wa,.share button{width:100%}
+.manilla{display:flex;align-items:center;gap:12px;padding:12px 16px;font-size:16px}.manilla .mc{width:44px;height:18px;border-radius:99px;flex:none;box-shadow:inset 0 0 0 2px #00000018}
 .wa{display:inline-grid;place-items:center;min-height:44px;padding:0 14px;border-radius:14px;background:#1f9d55;color:#fff;font-weight:600;text-decoration:none}
 </style></head><body>
 
@@ -157,12 +158,22 @@ const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}};
 
 function fresh(){return{v:2,mod:'cafe',catU:0,days:{},q:[],url:'',dev:{name:'',caja:'ambas'},cat:{
 cafe:[['Café',2000,'Bebidas',36],['Obleas',3000,'Dulces',50],['Dona de chocolate',5000,'Donas',12],['Dona de fresa',5000,'Donas',12],['Muffin pequeño de arándanos',2000,'Muffins pequeños',45],['Muffin pequeño chip de chocolate',2000,'Muffins pequeños',45],['Muffin grande de chocolate',5000,'Muffins grandes',4],['Muffin grande zanahoria y nuez',5000,'Muffins grandes',4],['Muffin grande queso y tocineta',5000,'Muffins grandes',4],['Palitos de queso',3000,'Salados',20],['Queso con bocadillo',3000,'Salados',8]].map(([n,p,g,q])=>({id:uid(),n,p,g,q,st:true,a:true})),
-ent:[['Entrada 1 día','Entradas',true],['Entrada 4 días','Entradas',true],['Parqueadero 1 día','Parqueadero',false],['Parqueadero 4 días','Parqueadero',false]].map(([n,g,st])=>({id:uid(),n,p:0,g,st,a:true}))}}}
+ent:entCat()}}}
+/* Precios del aviso del evento (16 al 19 de diciembre de 2026) */
+function entCat(){return[['e_t1','Ticket 1 día',5000,'Ticket de ingreso',true],['e_t4','Ticket 4 días',15000,'Ticket de ingreso',true],
+ ['e_c1','Carro 1 día',10000,'Parqueadero carro',false],['e_c4','Carro 4 días',30000,'Parqueadero carro',false],
+ ['e_m1','Moto 1 día',5000,'Parqueadero moto',false],['e_m4','Moto 4 días',15000,'Parqueadero moto',false]].map(([id,n,p,g,st])=>({id,n,p,g,st,a:true}))}
+const CAT_V=3;
+function migrar(){if((S.catV||0)>=CAT_V)return;const nuevos=entCat(),ids=new Set(nuevos.map(p=>p.id));
+ const viejos=(S.cat.ent||[]).filter(p=>!ids.has(p.id)).map(p=>Object.assign(p,{a:false}));
+ S.cat.ent=nuevos.concat(viejos);S.catV=CAT_V;S.catU=Date.now();saveLocal()}
+const MANILLA={3:['Amarilla','#f5c518'],4:['Verde','#1f9d55'],5:['Roja','#d13b32'],6:['Azul','#2563eb']};
 
 let S=null,mem=false;
 try{const r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch(e){mem=true}
 if(!S||!S.cat||!S.days)S=fresh();
 S.q=S.q||[];S.dev=S.dev||{name:'',caja:'ambas'};if(S.url==null)S.url='';
+migrar();
 if(S.dev.caja!=='ambas')S.mod=S.dev.caja;
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 
@@ -241,6 +252,7 @@ function csvCierre(d=F){const L=['Fecha;Caja;Grupo;Producto;Unidades;Efectivo;QR
 function vVender(){const m=S.mod,st=stats(),D=st.D,items=S.cat[m].filter(p=>p.a!==false);let h='';
  if(D.closed)h+=`<div class="card note row" style="justify-content:space-between"><span>Este día ya está cerrado.</span><button class="sm" data-act="reabrir">Reabrir</button></div>`;
  else if(items.some(p=>p.st)&&!Object.keys(D.open).length&&!st.n)h+=`<div class="card note row" style="justify-content:space-between"><span style="flex:1 1 180px">Antes de empezar, anota cuánto llegó y la base de caja.</span><button class="sm dark" data-go="abrir">Ir a apertura</button></div>`;
+ if(m==='ent'){const wd=new Date(F+'T12:00:00').getDay(),mn=MANILLA[wd];if(mn)h+=`<div class="card manilla"><span class="mc" style="background:${mn[1]}"></span><span>Manilla de hoy: <b>${mn[0]}</b></span></div>`}
  const groups=[...new Set(items.map(p=>p.g||'Otros'))];
  h+='<div class="grid" style="margin-top:12px">';for(const g of groups){const H=hueOf(g);h+=items.filter(p=>(p.g||'Otros')===g).map(p=>{
   const inC=(cart.find(l=>l.i===p.id)||{}).q||0;const has=p.st&&D.open[p.id]!==undefined;const rest=has?(D.open[p.id]||0)-(st.sold[p.id]||0)-inC:null;
@@ -381,7 +393,7 @@ const acts={
 async function restaurar(txt){let o;try{o=JSON.parse(txt)}catch(e){toast('El respaldo no es válido');return}
  if(!o||!o.cat||!o.days){toast('El respaldo no es válido');return}
  if(!await ask('Esto reemplaza todos los datos de este celular con el respaldo.','Restaurar',true))return;
- S=o;S.q=S.q||[];S.dev=S.dev||{name:'',caja:'ambas'};if(S.url==null)S.url='';S.catU=Date.now();saveLocal();cart=[];render();toast('Respaldo restaurado')}
+ S=o;S.q=S.q||[];S.dev=S.dev||{name:'',caja:'ambas'};if(S.url==null)S.url='';S.catU=Date.now();if((S.catV||0)<CAT_V)migrar();saveLocal();cart=[];render();toast('Respaldo restaurado')}
 
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.closest('#dlg')||b.id==='tBtn')return;const d=b.dataset;
  if(d.m){S.mod=d.m;cart=[];pc='';saveLocal();render();scrollTo(0,0)}
