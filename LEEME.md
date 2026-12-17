@@ -52,4 +52,4 @@ Las entradas y el parqueadero ya traen los precios del aviso del evento (ticket 
 - **"N por enviar" no baja a cero:** revisa la señal y que la URL termina en `/exec`. Las ventas no se pierden: quedan en el celular y se envían solas.
 - **Faltan datos en la hoja:** *Ajustes → Reenviar todo el historial*. La hoja ignora las ventas repetidas.
 - **Cambiaste el script:** *Implementar → Administrar implementaciones → editar → Versión: nueva*. Así se conserva la misma URL.
-- **Cambiaste `index.html`:** súbelo otra vez y cambia `caja-v8` en `sw.js` por `caja-v9`. Los celulares reciben la versión nueva la próxima vez que abran la app con internet.
+- **Cambiaste `index.html`:** súbelo otra vez y cambia `caja-v9` en `sw.js` por `caja-v10`. Los celulares reciben la versión nueva la próxima vez que abran la app con internet.

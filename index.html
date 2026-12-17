@@ -157,16 +157,26 @@ const MODS={cafe:'Cafetería',ent:'Entradas y parqueo'};
 const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}};
 
 function fresh(){return{v:2,mod:'cafe',catU:0,days:{},q:[],url:'',dev:{name:'',caja:'ambas'},cat:{
-cafe:[['Café',2000,'Bebidas',36],['Obleas',3000,'Dulces',50],['Dona de chocolate',5000,'Donas',12],['Dona de fresa',5000,'Donas',12],['Muffin pequeño de arándanos',2000,'Muffins pequeños',45],['Muffin pequeño chip de chocolate',2000,'Muffins pequeños',45],['Muffin grande de chocolate',5000,'Muffins grandes',4],['Muffin grande zanahoria y nuez',5000,'Muffins grandes',4],['Muffin grande queso y tocineta',5000,'Muffins grandes',4],['Palitos de queso',3000,'Salados',20],['Queso con bocadillo',3000,'Salados',8]].map(([n,p,g,q])=>({id:uid(),n,p,g,q,st:true,a:true})),
+cafe:[['Café',2000,'Bebidas',36],['Obleas',3000,'Dulces',50],['Dona de chocolate',5000,'Donas',12],['Dona de fresa',5000,'Donas',12],['Muffin pequeño de arándanos',2000,'Muffins pequeños',45],['Muffin pequeño chip de chocolate',2000,'Muffins pequeños',45],['Muffin grande de chocolate',5000,'Muffins grandes',4],['Muffin grande zanahoria y nuez',5000,'Muffins grandes',4],['Muffin grande queso y tocineta',5000,'Muffins grandes',4],['Palitos de queso',3000,'Salados',20],['Queso con bocadillo',3000,'Salados',8]].map(([n,p,g,q])=>({id:uid(),n,p,g,q,st:true,a:true})).concat(cafeNuevos()),
 ent:entCat()}}}
 /* Precios del aviso del evento (16 al 19 de diciembre de 2026) */
 function entCat(){return[['e_t1','Ticket 1 día',5000,'Ticket de ingreso',true],['e_t4','Ticket 4 días',15000,'Ticket de ingreso',true],
  ['e_c1','Carro 1 día',10000,'Parqueadero carro',false],['e_c4','Carro 4 días',30000,'Parqueadero carro',false],
  ['e_m1','Moto 1 día',5000,'Parqueadero moto',false],['e_m4','Moto 4 días',15000,'Parqueadero moto',false]].map(([id,n,p,g,st])=>({id,n,p,g,st,a:true}))}
-const CAT_V=3;
-function migrar(){if((S.catV||0)>=CAT_V)return;const nuevos=entCat(),ids=new Set(nuevos.map(p=>p.id));
- const viejos=(S.cat.ent||[]).filter(p=>!ids.has(p.id)).map(p=>Object.assign(p,{a:false}));
- S.cat.ent=nuevos.concat(viejos);S.catV=CAT_V;S.catU=Date.now();saveLocal()}
+/* Productos que se sumaron a la cafetería el 17 de diciembre. Precio 0 = se pregunta al vender. */
+function cafeNuevos(){return[['c_nachos','Nachos con queso y guacamole',10000,'Salados'],['c_coraz','Corazones',1000,'Dulces'],
+ ['c_galchip','Galletas chip chocolate',0,'Galletas'],['c_galrv','Galletas red velvet',2000,'Galletas'],
+ ['c_balon','Balones #2 y #3',0,'Tienda']].map(([id,n,p,g])=>({id,n,p,g,st:true,a:true}))}
+const CAT_V=4;
+const nom=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+function migrar(){const v=S.catV||0;if(v>=CAT_V)return;
+ if(v<3){const nuevos=entCat(),ids=new Set(nuevos.map(p=>p.id));
+  const viejos=(S.cat.ent||[]).filter(p=>!ids.has(p.id)).map(p=>Object.assign(p,{a:false}));
+  S.cat.ent=nuevos.concat(viejos)}
+ if(v<4){S.cat.cafe=S.cat.cafe||[];for(const n of cafeNuevos()){
+  const ya=S.cat.cafe.find(p=>p.id===n.id||nom(p.n)===nom(n.n));
+  if(ya){ya.a=true;if(!ya.p&&n.p)ya.p=n.p}else S.cat.cafe.push(n)}}
+ S.catV=CAT_V;S.catU=Date.now();saveLocal()}
 const MANILLA={3:['Amarilla','#f5c518'],4:['Verde','#1f9d55'],5:['Roja','#d13b32'],6:['Azul','#2563eb']};
 
 let S=null,mem=false;
