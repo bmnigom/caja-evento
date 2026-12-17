@@ -165,9 +165,9 @@ function entCat(){return[['e_t1','Ticket 1 día',5000,'Ticket de ingreso',true],
  ['e_m1','Moto 1 día',5000,'Parqueadero moto',false],['e_m4','Moto 4 días',15000,'Parqueadero moto',false]].map(([id,n,p,g,st])=>({id,n,p,g,st,a:true}))}
 /* Productos que se sumaron a la cafetería el 17 de diciembre. Precio 0 = se pregunta al vender. */
 function cafeNuevos(){return[['c_nachos','Nachos con queso y guacamole',10000,'Salados'],['c_coraz','Corazones',1000,'Dulces'],
- ['c_galchip','Galletas chip chocolate',2500,'Galletas'],['c_galrv','Galletas red velvet',2000,'Galletas'],
+ ['c_galchip','Galletas chip chocolate',2500,'Galletas'],['c_galrv','Galletas red velvet',2500,'Galletas'],
  ['c_balon','Balones #2 y #3',130000,'Tienda']].map(([id,n,p,g])=>({id,n,p,g,st:true,a:true}))}
-const CAT_V=6;
+const CAT_V=7;
 const nom=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
 function migrar(){const v=S.catV||0;if(v>=CAT_V)return;
  if(v<3){const nuevos=entCat(),ids=new Set(nuevos.map(p=>p.id));
@@ -178,6 +178,7 @@ function migrar(){const v=S.catV||0;if(v>=CAT_V)return;
   if(ya){ya.a=true;if(!ya.p&&n.p)ya.p=n.p}else S.cat.cafe.push(n)}}
  if(v<5){const b=(S.cat.cafe||[]).find(p=>p.id==='c_balon'||nom(p.n)===nom('Balones #2 y #3'));if(b)b.p=130000}
  if(v<6){const g=(S.cat.cafe||[]).find(p=>p.id==='c_galchip'||nom(p.n)===nom('Galletas chip chocolate'));if(g)g.p=2500}
+ if(v<7){const r=(S.cat.cafe||[]).find(p=>p.id==='c_galrv'||nom(p.n)===nom('Galletas red velvet'));if(r)r.p=2500}
  S.catV=CAT_V;S.catU=Date.now();saveLocal()}
 const MANILLA={3:['Amarilla','#f5c518'],4:['Verde','#1f9d55'],5:['Roja','#d13b32'],6:['Azul','#2563eb']};
 
