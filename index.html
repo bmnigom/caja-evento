@@ -180,6 +180,26 @@ function migrar(){const v=S.catV||0;if(v>=CAT_V)return;
  if(v<6){const g=(S.cat.cafe||[]).find(p=>p.id==='c_galchip'||nom(p.n)===nom('Galletas chip chocolate'));if(g)g.p=2500}
  if(v<7){const r=(S.cat.cafe||[]).find(p=>p.id==='c_galrv'||nom(p.n)===nom('Galletas red velvet'));if(r)r.p=2500}
  S.catV=CAT_V;S.catU=Date.now();saveLocal()}
+/* Caja de la cafetería del 16 de diciembre, tomada de la foto del conteo de Coti.
+   Ya resta la venta de $8.000 que sí quedó en la hoja (1 dona de chocolate y 1 palito de queso, 3:37 p. m.).
+   Ids fijos: si dos celulares la cargan, la hoja no la duplica. */
+const IMP16={fecha:'2026-12-16',id:'foto16caf',base:45200,t:Date.parse('2026-12-16T21:00:00-05:00'),items:[
+ ['Café',null,50,2000],['Obleas',null,2,3000],['Donas',null,11,5000],['Muffins grandes',null,9,5000],['Muffins pequeños',null,2,2000],
+ ['Nachos con queso y guacamole','c_nachos',2,10000],['Corazones','c_coraz',4,1000],['Galletas chip chocolate','c_galchip',5,2500],
+ ['Galletas red velvet','c_galrv',2,2500],['Queso con bocadillo',null,6,3000],['Palitos de queso',null,9,3000],
+ ['Balones #2 y #3','c_balon',2,130000],['Tenis',null,1,175000]]};
+const verImp16=()=>!S.imp16&&S.mod==='cafe'&&S.dev.caja!=='ent'&&today()<='2026-12-20';
+const banImp16=()=>verImp16()?`<div class="card note row" style="justify-content:space-between"><span style="flex:1 1 180px">La caja de la cafetería del <b>16 de diciembre</b> (foto del conteo) está lista para cargar.</span><button class="sm dark" data-act="imp16">Cargar</button></div>`:'';
+async function cargarImp16(){const lines=IMP16.items.map(([n,id,q,p])=>{const c=(S.cat.cafe||[]).find(x=>(id&&x.id===id)||nom(x.n)===nom(n));return{i:c?c.id:'imp_'+nom(n).replace(/[^a-z0-9]+/g,'_'),n,q,p}});
+ const tot=lines.reduce((a,l)=>a+l.q*l.p,0);
+ if(!await ask(`Vas a cargar la caja de la cafetería del 16 de diciembre, tomada de la foto del conteo:\n\n${lines.map(l=>l.q+' × '+l.n).join('\n')}\n\nTotal ${money(tot)} (sin contar la venta de $8.000 que ya estaba en la hoja).\nBase de monedas ${money(IMP16.base)}.`,'Cargar'))return;
+ const qr=await askNum('¿Cuánto entró por QR ese día?','Escribe 0 si todo fue en efectivo.','0');if(qr==null)return;
+ if(qr>tot){toast('El QR no puede ser mayor que el total');return}
+ const D=day('cafe',IMP16.fecha),adj='_qr',an='Parte pagada por QR (resumen del día)';
+ const ef={id:IMP16.id,t:IMP16.t,pay:'ef',items:qr?lines.concat([{i:adj,n:an,q:1,p:-qr}]):lines,tot:tot-qr};
+ const add=o=>{D.sales=D.sales.filter(x=>x.id!==o.id);D.sales.push(o);enq(evVenta('cafe',IMP16.fecha,o))};
+ add(ef);if(qr)add({id:IMP16.id+'qr',t:IMP16.t,pay:'qr',items:[{i:adj,n:an,q:1,p:qr}],tot:qr});
+ if(!D.base)D.base=IMP16.base;S.imp16=Date.now();touch(key('cafe',IMP16.fecha));enq(evCierre('cafe',IMP16.fecha));render();toast('Caja del 16 cargada')}
 const MANILLA={3:['Amarilla','#f5c518'],4:['Verde','#1f9d55'],5:['Roja','#d13b32'],6:['Azul','#2563eb']};
 
 let S=null,mem=false;
@@ -201,7 +221,7 @@ const hueOf=g=>{let h=0;for(const c of String(g||'Otros'))h=(h*31+c.charCodeAt(0
 
 function stats(m=S.mod,d=F){const D=day(m,d),sold={},val={},names={};let ef=0,qr=0,n=0;
 const pe={},pq={};let ne=0,nq=0;
-for(const o of D.sales){if(o.x)continue;n++;const q=o.pay==='qr';if(q){qr+=o.tot;nq++}else{ef+=o.tot;ne++}for(const l of o.items){const v=l.q*l.p;sold[l.i]=(sold[l.i]||0)+l.q;val[l.i]=(val[l.i]||0)+v;names[l.i]=l.n;if(q)pq[l.i]=(pq[l.i]||0)+v;else pe[l.i]=(pe[l.i]||0)+v}}
+for(const o of D.sales){if(o.x)continue;n++;const q=o.pay==='qr';if(q){qr+=o.tot;nq++}else{ef+=o.tot;ne++}for(const l of o.items){if(String(l.i)[0]==='_')continue;const v=l.q*l.p;sold[l.i]=(sold[l.i]||0)+l.q;val[l.i]=(val[l.i]||0)+v;names[l.i]=l.n;if(q)pq[l.i]=(pq[l.i]||0)+v;else pe[l.i]=(pe[l.i]||0)+v}}
 return{D,sold,val,names,pe,pq,ef,qr,ne,nq,tot:ef+qr,n}}
 const pl=n=>n+' '+(n===1?'venta':'ventas');
 function grpOf(m,i){const p=(S.cat[m]||[]).find(x=>x.id===i);return(p&&p.g)||(m==='ent'?'Entradas y parqueo':'Otros')}
@@ -262,7 +282,7 @@ function csvCierre(d=F){const L=['Fecha;Caja;Grupo;Producto;Unidades;Efectivo;QR
  return '\ufeff'+L.join('\n')}
 
 /* ---------- views ---------- */
-function vVender(){const m=S.mod,st=stats(),D=st.D,items=S.cat[m].filter(p=>p.a!==false);let h='';
+function vVender(){const m=S.mod,st=stats(),D=st.D,items=S.cat[m].filter(p=>p.a!==false);let h=banImp16();
  if(D.closed)h+=`<div class="card note row" style="justify-content:space-between"><span>Este día ya está cerrado.</span><button class="sm" data-act="reabrir">Reabrir</button></div>`;
  else if(items.some(p=>p.st)&&!Object.keys(D.open).length&&!st.n)h+=`<div class="card note row" style="justify-content:space-between"><span style="flex:1 1 180px">Antes de empezar, anota cuánto llegó y la base de caja.</span><button class="sm dark" data-go="abrir">Ir a apertura</button></div>`;
  if(m==='ent'){const wd=new Date(F+'T12:00:00').getDay(),mn=MANILLA[wd];if(mn)h+=`<div class="card manilla"><span class="mc" style="background:${mn[1]}"></span><span>Manilla de hoy: <b>${mn[0]}</b></span></div>`}
@@ -313,7 +333,7 @@ function vCerrar(){const m=S.mod,st=stats(),D=st.D,dis=D.closed?'disabled':'',c=
  h+=`<div class="card"><h3>Compartir el cierre</h3><p class="mut" style="margin-top:0">Manda el resumen ${ms.length>1?'de las dos cajas':''} por WhatsApp o guárdalo como archivo.</p>
  <div class="share"><button class="prim" data-act="compartir">Compartir resumen</button><a class="wa" href="https://wa.me/?text=${encodeURIComponent(resumenDia())}" target="_blank" rel="noopener">WhatsApp</a><button data-act="copyRes">Copiar texto</button><button data-act="csvCierre">Descargar CSV</button></div></div>`;
  h+=`<div class="card row">${D.closed?`<button data-act="reabrir" style="flex:1 1 100%">Reabrir el día</button>`:`<button class="dark" data-act="cerrarDia" style="flex:1 1 100%;min-height:54px">Cerrar el día</button>`}</div>`;
- return h}
+ return banImp16()+h}
 
 function vHist(){const m=S.mod,ks=Object.keys(S.days).filter(k=>k.startsWith(m+'_')&&(S.days[k].u||0)>0).sort().reverse();
  if(!ks.length)return`<div class="card"><h2>Historial</h2><p class="mut">Todavía no hay días registrados en ${MODS[m]}.</p></div>`;
@@ -373,6 +393,7 @@ function cobrar(pay){const D=day();if(D.closed||!cart.length)return;const items=
  D.sales.push(o);const keep=cart;cart=[];pc='';touch();enq(evVenta(S.mod,F,o));buzz();render();
  toast(`${pay==='qr'?'QR':'Efectivo'} ${money(tot)}${o.rc?' · vuelto '+money(o.rc-tot):''}`,'Deshacer',()=>{if(o.x)return;o.x=true;o.xt=Date.now();cart=keep;touch();enq(evVenta(S.mod,F,o));render();toast('Venta deshecha. Quedó en el carrito.')},6000)}
 const acts={
+ imp16(){cargarImp16()},
  hoy(){F=today();cart=[];render()},
  vaciar(){cart=[];pc='';render()},
  async otroMonto(){const v=await askNum('¿Con cuánto paga?','',pc);if(v!=null){pc=v?String(v):'';renderCart()}},
