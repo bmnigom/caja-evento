@@ -456,6 +456,15 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset,D=day();
 });
 let lt=today();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){const t=today();if(t!==lt&&F===lt&&!cart.length){F=t;render()}lt=t;flush()}});
 
+/* Corrección única: red velvet vendidas a $2.000 pasan a $2.500 (precio real). Reenvía esas ventas con el mismo id: la hoja las reemplaza, no duplica. */
+function fixRV(){if(S.fixRV)return;const ch=[],dias=new Set();
+ for(const k in S.days){if(k.indexOf('cafe_')!==0)continue;const d=k.slice(5),D=S.days[k];
+  for(const o of D.sales||[]){let c=false;for(const l of o.items||[])if(l.p===2000&&(l.i==='c_galrv'||nom(l.n)===nom('Galletas red velvet'))){l.p=2500;c=true}
+   if(c){o.tot=o.items.reduce((a,l)=>a+l.q*l.p,0);ch.push([d,o]);dias.add(d);D.u=Date.now()}}}
+ S.fixRV=Date.now();saveLocal();
+ for(const[d,o]of ch)enq(evVenta('cafe',d,o));
+ for(const d of dias){const D=S.days['cafe_'+d];if(D.closed||D.cash!=null)enq(evCierre('cafe',d))}}
+fixRV();
 render();flush();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
